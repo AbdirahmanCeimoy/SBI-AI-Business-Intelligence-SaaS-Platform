@@ -1,0 +1,160 @@
+.topbar {
+  height: var(--topbar-height);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* Title / greeting on left */
+.titleWrap { flex: 1; min-width: 0; }
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.2px;
+}
+.greeting {
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+  margin-top: 1px;
+}
+
+/* Actions (Add buttons etc) passed in from parent */
+.actions { display: flex; align-items: center; gap: 8px; }
+
+/* Search */
+.searchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.searchIcon {
+  position: absolute;
+  left: 10px;
+  color: #94a3b8;
+  pointer-events: none;
+  width: 14px;
+  height: 14px;
+}
+.searchInput {
+  height: 34px;
+  width: 200px;
+  padding: 0 12px 0 32px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-muted);
+  font-size: 12px;
+  color: #0f172a;
+  outline: none;
+  transition: border-color 0.2s, width 0.2s, background 0.2s;
+  font-family: inherit;
+}
+.searchInput::placeholder { color: #94a3b8; }
+.searchInput:focus {
+  border-color: #3b82f6;
+  background: #fff;
+  width: 240px;
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+}
+
+/* Right icons */
+.right { display: flex; align-items: center; gap: 6px; }
+
+.iconBtn {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: #64748b;
+  font-size: 14px;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  position: relative;
+}
+.iconBtn:hover {
+  background: var(--color-muted);
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+/* Notification dot */
+.notifDot {
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 1.5px solid #fff;
+}
+
+/* Avatar */
+.avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  border: 2px solid #e2e8f0;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color 0.2s, transform 0.15s;
+  position: relative;
+}
+.avatar:hover {
+  border-color: #3b82f6;
+  transform: scale(1.05);
+}
+
+/* Logout dropdown on avatar click */
+.avatarWrap { position: relative; }
+.dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 6px;
+  min-width: 160px;
+  box-shadow: 0 8px 24px rgba(15,23,42,0.12);
+  z-index: 100;
+  animation: dropIn 0.15s ease-out both;
+}
+@keyframes dropIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.dropItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  background: none;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.dropItem:hover { background: #f1f5f9; }
+.dropItem.danger { color: #dc2626; }
+.dropItem.danger:hover { background: #fef2f2; }
+.dropDivider {
+  height: 1px;
+  background: var(--color-border);
+  margin: 4px 0;
+}

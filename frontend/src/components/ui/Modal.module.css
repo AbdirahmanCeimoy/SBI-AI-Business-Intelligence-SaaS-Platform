@@ -1,0 +1,37 @@
+.overlay {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(15,15,19,.5);
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--space-4);
+  animation: fadeIn .15s ease-out;
+}
+.panel {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  outline: none;
+  animation: slideUp .15s ease-out;
+  max-height: 90vh;
+  display: flex; flex-direction: column;
+}
+.sm { width: 360px; }
+.md { width: 520px; }
+.lg { width: 720px; }
+
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+.title { font-size: 14px; font-weight: 700; color: var(--color-ink); }
+.close {
+  background: none; border: none; font-size: 14px;
+  color: var(--color-ink-4); cursor: pointer; padding: 2px 6px; border-radius: var(--radius-sm);
+}
+.close:hover { background: var(--color-muted); }
+
+.body { padding: 16px 20px; overflow-y: auto; }
+
+@keyframes fadeIn  { from { opacity: 0; } }
+@keyframes slideUp { from { transform: translateY(10px); opacity: 0; } }

@@ -1,0 +1,129 @@
+html { scroll-behavior: smooth; }
+
+/* ── Brand Tokens ───────────────────────────────────────────────── */
+:root {
+  /* Brand colors */
+  --color-primary:       #6E69DD;
+  --color-primary-dark:  #5B56C9;
+  --color-primary-light: #ede9fe;
+  --color-accent:        #5FCBD6;
+  --color-accent-light:  #e0f7fa;
+
+  /* Gradient */
+  --gradient-brand: linear-gradient(135deg, #6E69DD, #5FCBD6);
+
+  /* Neutrals */
+  --color-bg:      #f8fafc;
+  --color-surface: #ffffff;
+  --color-border:  #e2e8f0;
+  --color-muted:   #f1f5f9;
+
+  /* Text */
+  --color-ink:       #0f172a;
+  --color-ink-2:     #374151;
+  --color-ink-3:     #64748b;
+  --color-ink-4:     #94a3b8;
+  --color-ink-5:     #cbd5e1;
+
+  /* Sidebar — light Pinterest style */
+  --color-sidebar:             #ffffff;
+  --color-sidebar-border-r:    #e2e8f0;
+  --color-sidebar-hover:       #f1f5f9;
+  --color-sidebar-active:      #eff6ff;
+  --color-sidebar-border:      transparent;
+  --color-sidebar-text:        #64748b;
+  --color-sidebar-active-text: #2563eb;
+
+  /* Status */
+  --color-success:       #16a34a;
+  --color-success-bg:    #dcfce7;
+  --color-warning:       #ca8a04;
+  --color-warning-bg:    #fef9c3;
+  --color-danger:        #dc2626;
+  --color-danger-bg:     #fee2e2;
+  --color-info:          #2563eb;
+  --color-info-bg:       #dbeafe;
+
+  /* Role badge colors */
+  --role-owner-bg:     #ede9fe;
+  --role-owner-text:   #6E69DD;
+  --role-manager-bg:   #dbeafe;
+  --role-manager-text: #2563eb;
+  --role-sales-bg:     #dcfce7;
+  --role-sales-text:   #16a34a;
+  --role-inv-bg:       #ffedd5;
+  --role-inv-text:     #ea580c;
+  --role-acc-bg:       #f3e8ff;
+  --role-acc-text:     #9333ea;
+
+  /* Spacing scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Radii */
+  --radius-sm:   6px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-xl:   14px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.05);
+  --shadow-md: 0 4px 20px rgba(15,23,42,.08), 0 2px 6px rgba(15,23,42,.04);
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Sidebar width */
+  --sidebar-width: 220px;
+  --topbar-height: 60px;
+}
+
+/* ── Reset ──────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 13px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  line-height: 1.5;
+}
+
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: inherit; }
+input, textarea, select { font-family: inherit; }
+img { display: block; max-width: 100%; }
+
+/* ── Scrollbar ──────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+
+/* ── Utility ────────────────────────────────────────────────────── */
+.mono { font-family: var(--font-mono); }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+/* ── Animations ─────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+
+.animate-fadein { animation: fadeIn 0.2s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

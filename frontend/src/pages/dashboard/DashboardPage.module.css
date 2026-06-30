@@ -1,0 +1,7 @@
+.content   { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
+.kpiRow    { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); }
+.bottomRow { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-3); }
+
+@media (max-width: 860px) {
+  .bottomRow { grid-template-columns: 1fr; }
+}
