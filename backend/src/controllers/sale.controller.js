@@ -4,6 +4,7 @@ const Product        = require('../models/Product.model');
 const Customer       = require('../models/Customer.model');
 const InventoryLog   = require('../models/InventoryLog.model');
 const Notification   = require('../models/Notification.model');
+const { buildFilter } = require('../utils/buildFilter');
 
 // POST /api/sales
 const createSale = asyncHandler(async (req, res) => {
@@ -75,14 +76,15 @@ const createSale = asyncHandler(async (req, res) => {
 
 // GET /api/sales
 const getSales = asyncHandler(async (req, res) => {
-  const { page = 1, limit = 20, from, to, status } = req.query;
-  const filter = { company_id: req.user.company_id, branch_id: req.user.branch_id };
+  const { page = 1, limit = 20, from, to, status, search } = req.query;
+  const filter = buildFilter(req.user);
   if (from || to) {
     filter.createdAt = {};
     if (from) filter.createdAt.$gte = new Date(from);
     if (to)   filter.createdAt.$lte = new Date(to);
   }
   if (status) filter.paymentStatus = status;
+  if (search) filter.invoiceNumber = { $regex: search, $options: 'i' };
 
   const [sales, total] = await Promise.all([
     Sale.find(filter)

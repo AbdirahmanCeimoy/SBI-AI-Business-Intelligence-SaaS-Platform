@@ -9,8 +9,8 @@ export const ROLES = Object.freeze({
 
 /* Nav items each role can see */
 export const NAV_ACCESS = {
-  [ROLES.SUPER_ADMIN]:       ['dashboard','sales','inventory','customers','reports','ai','team','settings'],
-  [ROLES.COMPANY_OWNER]:     ['dashboard','sales','inventory','customers','reports','ai','team','settings'],
+  [ROLES.SUPER_ADMIN]:       ['dashboard','sales','inventory','customers','reports','ai','team','branches','settings'],
+  [ROLES.COMPANY_OWNER]:     ['dashboard','sales','inventory','customers','reports','ai','team','branches','settings'],
   [ROLES.BRANCH_MANAGER]:    ['dashboard','sales','inventory','customers','reports','ai','team'],
   [ROLES.SALES_OFFICER]:     ['dashboard','sales','customers','ai'],
   [ROLES.INVENTORY_OFFICER]: ['dashboard','inventory','ai'],

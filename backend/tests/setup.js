@@ -1,6 +1,8 @@
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const mongoose = require('mongoose');
 
+jest.setTimeout(60_000); // first run downloads the mongod binary — can exceed the 5s default
+
 let mongod;
 
 beforeAll(async () => {

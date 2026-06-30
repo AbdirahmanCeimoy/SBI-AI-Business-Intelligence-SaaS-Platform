@@ -1,7 +1,9 @@
 const asyncHandler = require('express-async-handler');
+const crypto        = require('crypto');
 const User          = require('../models/User.model');
 const Company       = require('../models/Company.model');
 const generateToken = require('../utils/generateToken');
+const sendEmail      = require('../utils/sendEmail');
 
 // POST /api/auth/register  — Company Owner self-registration
 const register = asyncHandler(async (req, res) => {
@@ -98,4 +100,68 @@ const changePassword = asyncHandler(async (req, res) => {
   res.json({ message: 'Password changed successfully' });
 });
 
-module.exports = { register, login, getMe, updateProfile, changePassword };
+// POST /api/auth/forgot-password
+const forgotPassword = asyncHandler(async (req, res) => {
+  const { email } = req.body;
+  const user = await User.findOne({ email });
+
+  // Always respond the same way, whether or not the email exists (avoid account enumeration)
+  if (!user) {
+    return res.json({ message: 'If that email is registered, a reset link has been sent.' });
+  }
+
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  user.resetPasswordToken   = crypto.createHash('sha256').update(rawToken).digest('hex');
+  user.resetPasswordExpires = Date.now() + 30 * 60 * 1000; // 30 minutes
+  await user.save({ validateBeforeSave: false });
+
+  const resetUrl = `${process.env.CLIENT_URL}/reset-password/${rawToken}`;
+
+  try {
+    await sendEmail({
+      to: user.email,
+      subject: 'SBI Platform — Password Reset',
+      html: `
+        <p>Hello ${user.name},</p>
+        <p>You requested a password reset. Click the link below — it expires in 30 minutes:</p>
+        <p><a href="${resetUrl}">${resetUrl}</a></p>
+        <p>If you didn't request this, you can safely ignore this email.</p>
+      `,
+    });
+  } catch (err) {
+    user.resetPasswordToken   = undefined;
+    user.resetPasswordExpires = undefined;
+    await user.save({ validateBeforeSave: false });
+    res.status(500);
+    throw new Error('Email could not be sent. Try again later.');
+  }
+
+  res.json({ message: 'If that email is registered, a reset link has been sent.' });
+});
+
+// PUT /api/auth/reset-password/:token
+const resetPassword = asyncHandler(async (req, res) => {
+  const hashedToken = crypto.createHash('sha256').update(req.params.token).digest('hex');
+
+  const user = await User.findOne({
+    resetPasswordToken: hashedToken,
+    resetPasswordExpires: { $gt: Date.now() },
+  }).select('+resetPasswordToken +resetPasswordExpires');
+
+  if (!user) {
+    res.status(400);
+    throw new Error('Reset link is invalid or has expired');
+  }
+
+  user.password = req.body.password;
+  user.resetPasswordToken   = undefined;
+  user.resetPasswordExpires = undefined;
+  await user.save();
+
+  res.json({ message: 'Password reset successfully — you can now sign in.' });
+});
+
+module.exports = {
+  register, login, getMe, updateProfile, changePassword,
+  forgotPassword, resetPassword,
+};

@@ -15,6 +15,7 @@ const NAV = [
 
 const OTHER_NAV = [
   { key: 'team',      label: 'Team',      to: '/team',      icon: '👤' },
+  { key: 'branches',  label: 'Branches',  to: '/branches',  icon: '🏢' },
   { key: 'settings',  label: 'Settings',  to: '/settings',  icon: '⚙️' },
 ];
 

@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/auth.store';
+import { useNotifications, useMarkAllRead, useMarkOneRead } from '@/hooks/useNotifications';
 import { fmt } from '@/utils/formatters';
 import styles from './Topbar.module.css';
 
@@ -12,11 +14,24 @@ function greeting() {
 
 export default function Topbar({ title, actions }) {
   const { user, logout } = useAuthStore();
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
+  const navigate = useNavigate();
+  const [open, setOpen]       = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const ref       = useRef(null);
+  const notifRef  = useRef(null);
+
+  const { data: notifications } = useNotifications();
+  const markAllRead = useMarkAllRead();
+  const markOneRead = useMarkOneRead();
+
+  const notifList   = Array.isArray(notifications) ? notifications : [];
+  const unreadCount  = notifList.filter((n) => !n.isRead).length;
 
   useEffect(() => {
-    const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const handler = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+      if (notifRef.current && !notifRef.current.contains(e.target)) setNotifOpen(false);
+    };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, []);
@@ -47,13 +62,50 @@ export default function Topbar({ title, actions }) {
       {/* Right: bell + avatar */}
       <div className={styles.right}>
         {/* Notification bell */}
-        <button className={styles.iconBtn} title="Notifications">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-          </svg>
-          <span className={styles.notifDot} />
-        </button>
+        <div className={styles.avatarWrap} ref={notifRef}>
+          <button className={styles.iconBtn} title="Notifications" onClick={() => setNotifOpen((o) => !o)}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            {unreadCount > 0 && <span className={styles.notifDot} />}
+          </button>
+
+          {notifOpen && (
+            <div className={[styles.dropdown, styles.notifDropdown].join(' ')}>
+              <div className={styles.notifHeader}>
+                <span>Notifications</span>
+                {unreadCount > 0 && (
+                  <button className={styles.markAllBtn} onClick={() => markAllRead.mutate()}>
+                    Mark all read
+                  </button>
+                )}
+              </div>
+              {notifList.length === 0 ? (
+                <div className={styles.notifEmpty}>No notifications yet.</div>
+              ) : (
+                <div className={styles.notifList}>
+                  {notifList.slice(0, 8).map((n) => (
+                    <button
+                      key={n._id}
+                      className={[styles.notifItem, n.isRead ? '' : styles.notifUnread].join(' ')}
+                      onClick={() => !n.isRead && markOneRead.mutate(n._id)}
+                    >
+                      <span className={styles.notifIcon}>
+                        {n.type === 'low_stock' ? '⚠️' : n.type === 'sale_alert' ? '💰' : n.type === 'ai_insight' ? '🤖' : '🔔'}
+                      </span>
+                      <span className={styles.notifBody}>
+                        <span className={styles.notifTitle}>{n.title}</span>
+                        <span className={styles.notifMsg}>{n.message}</span>
+                        <span className={styles.notifTime}>{fmt.timeAgo(n.createdAt)}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Avatar with dropdown */}
         <div className={styles.avatarWrap} ref={ref}>
@@ -71,11 +123,11 @@ export default function Topbar({ title, actions }) {
                 <div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{user?.name}</div>
                 <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>{user?.email}</div>
               </div>
-              <button className={styles.dropItem}>
+              <button className={styles.dropItem} onClick={() => { setOpen(false); navigate('/settings'); }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 My Profile
               </button>
-              <button className={styles.dropItem}>
+              <button className={styles.dropItem} onClick={() => { setOpen(false); navigate('/settings'); }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 Settings
               </button>

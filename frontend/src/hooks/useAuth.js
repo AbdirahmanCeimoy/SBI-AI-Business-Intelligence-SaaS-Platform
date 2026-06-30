@@ -27,7 +27,7 @@ export function useUpdateProfile() {
   return useMutation({
     mutationFn: authApi.updateProfile,
     onSuccess: ({ data }) => {
-      updateUser(data.user);
+      updateUser(data);
       toast.success('Profile updated');
     },
     onError: (err) => {
@@ -41,5 +41,24 @@ export function useChangePassword() {
     mutationFn: authApi.changePassword,
     onSuccess: () => toast.success('Password changed'),
     onError: (err) => toast.error(err.response?.data?.message ?? 'Failed'),
+  });
+}
+
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: authApi.forgotPassword,
+    onError: (err) => toast.error(err.response?.data?.message ?? 'Failed'),
+  });
+}
+
+export function useResetPassword() {
+  const navigate = useNavigate();
+  return useMutation({
+    mutationFn: ({ token, password }) => authApi.resetPassword(token, { password }),
+    onSuccess: () => {
+      toast.success('Password reset — please sign in');
+      navigate('/login');
+    },
+    onError: (err) => toast.error(err.response?.data?.message ?? 'Reset link invalid or expired'),
   });
 }

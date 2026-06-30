@@ -15,6 +15,8 @@ const userSchema = new mongoose.Schema({
   avatar:     { type: String, default: '' },
   isActive:   { type: Boolean, default: true },
   lastLogin:  { type: Date },
+  resetPasswordToken:   { type: String, default: undefined, select: false },
+  resetPasswordExpires: { type: Date,   default: undefined, select: false },
 }, { timestamps: true });
 
 // Compound indexes for multi-tenant queries

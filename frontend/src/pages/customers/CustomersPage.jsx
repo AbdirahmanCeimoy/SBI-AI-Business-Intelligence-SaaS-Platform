@@ -7,16 +7,21 @@ import Table from '@/components/ui/Table';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import Input from '@/components/ui/Input';
+import Pagination from '@/components/ui/Pagination';
 
 export default function CustomersPage() {
   const [search, setSearch] = useState('');
+  const [page, setPage]     = useState(1);
   const [showAdd, setShowAdd] = useState(false);
   const [form, setForm]     = useState({ name: '', phone: '', email: '', address: '' });
 
-  const { data, isLoading } = useCustomers({ search });
+  const { data, isLoading } = useCustomers({ search, page, limit: 20 });
   const createCustomer      = useCreateCustomer();
 
-  const customers = data?.data ?? [];
+  const customers  = data?.data ?? [];
+  const pagination = data?.pagination ?? {};
+
+  const handleSearch = (v) => { setSearch(v); setPage(1); };
 
   const cols = [
     { key: 'name',        label: 'Name' },
@@ -39,11 +44,12 @@ export default function CustomersPage() {
           style={{ width: 320, padding: '7px 12px', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 12, outline: 'none', background: 'var(--color-surface)' }}
           placeholder="Search customers…"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => handleSearch(e.target.value)}
         />
         <Card>
-          <CardHeader title={`Customers (${customers.length})`} />
+          <CardHeader title={`Customers (${pagination.total ?? customers.length})`} />
           <Table columns={cols} data={customers} loading={isLoading} />
+          <Pagination page={pagination.page ?? page} pages={pagination.pages} total={pagination.total} onChange={setPage} />
         </Card>
       </div>
 

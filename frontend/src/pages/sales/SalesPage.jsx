@@ -8,6 +8,7 @@ import Card, { CardHeader } from '@/components/ui/Card';
 import Table from '@/components/ui/Table';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
+import Pagination from '@/components/ui/Pagination';
 import { StatusBadge } from '@/components/ui/Badge';
 import styles from './SalesPage.module.css';
 
@@ -31,16 +32,22 @@ const EMPTY_FORM = {
 export default function SalesPage() {
   const [showNew, setShowNew] = useState(false);
   const [search,  setSearch]  = useState('');
+  const [page,    setPage]    = useState(1);
   const [form,    setForm]    = useState(EMPTY_FORM);
 
-  const { data: salesData, isLoading } = useSales({ search });
+  const { data: salesData, isLoading } = useSales({ search, page, limit: 20 });
   const { data: custData }             = useCustomers();
   const { data: prodData }             = useProducts({ limit: 200 });
   const createSale = useCreateSale();
 
-  const sales    = salesData?.data    ?? salesData?.sales ?? [];
-  const customers = custData?.data    ?? [];
-  const products  = prodData?.data    ?? [];
+  const sales     = salesData?.data ?? salesData?.sales ?? [];
+  const customers = custData?.data  ?? [];
+  const products  = prodData?.data  ?? [];
+  const salesTotal = salesData?.pagination?.total ?? salesData?.total;
+  const salesPages = salesData?.pagination?.pages ?? salesData?.pages;
+  const salesPage  = salesData?.pagination?.page  ?? salesData?.page ?? page;
+
+  const handleSearch = (v) => { setSearch(v); setPage(1); };
 
   /* ── Column definitions ─────────────────────────────────── */
   const cols = [
@@ -115,15 +122,16 @@ export default function SalesPage() {
         <div className={styles.filters}>
           <input
             className={styles.search}
-            placeholder="Search by customer or invoice..."
+            placeholder="Search by invoice number..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => handleSearch(e.target.value)}
           />
         </div>
 
         <Card>
-          <CardHeader title={`All Sales (${Array.isArray(sales) ? sales.length : 0})`} />
+          <CardHeader title={`All Sales (${salesTotal ?? (Array.isArray(sales) ? sales.length : 0)})`} />
           <Table columns={cols} data={Array.isArray(sales) ? sales : []} loading={isLoading} />
+          <Pagination page={salesPage} pages={salesPages} total={salesTotal} onChange={setPage} />
         </Card>
       </div>
 

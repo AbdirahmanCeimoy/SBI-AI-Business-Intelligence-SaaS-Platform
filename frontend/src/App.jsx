@@ -9,6 +9,8 @@ import { PageSpinner } from '@/components/ui/Spinner';
 /* ── Lazy pages (code splitting per route) ──────────────────────── */
 const LandingPage    = lazy(() => import('@/pages/landing/LandingPage'));
 const LoginPage      = lazy(() => import('@/pages/auth/LoginPage'));
+const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage'));
+const ResetPasswordPage  = lazy(() => import('@/pages/auth/ResetPasswordPage'));
 const DashboardPage  = lazy(() => import('@/pages/dashboard/DashboardPage'));
 const SalesPage      = lazy(() => import('@/pages/sales/SalesPage'));
 const InventoryPage  = lazy(() => import('@/pages/inventory/InventoryPage'));
@@ -16,6 +18,7 @@ const CustomersPage  = lazy(() => import('@/pages/customers/CustomersPage'));
 const ReportsPage    = lazy(() => import('@/pages/reports/ReportsPage'));
 const AIAssistantPage= lazy(() => import('@/pages/ai/AIAssistantPage'));
 const TeamPage       = lazy(() => import('@/pages/team/TeamPage'));
+const BranchesPage   = lazy(() => import('@/pages/branches/BranchesPage'));
 const SettingsPage   = lazy(() => import('@/pages/settings/SettingsPage'));
 
 export default function App() {
@@ -33,6 +36,8 @@ export default function App() {
           {/* Public */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
 
           {/* Protected */}
           <Route element={<AuthGuard><DashboardLayout /></AuthGuard>}>
@@ -55,6 +60,9 @@ export default function App() {
             } />
             <Route path="/team" element={
               <RoleGuard page="team"><TeamPage /></RoleGuard>
+            } />
+            <Route path="/branches" element={
+              <RoleGuard page="branches"><BranchesPage /></RoleGuard>
             } />
             <Route path="/settings" element={
               <RoleGuard page="settings"><SettingsPage /></RoleGuard>

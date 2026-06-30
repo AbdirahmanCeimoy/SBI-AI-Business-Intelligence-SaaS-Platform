@@ -7,6 +7,7 @@ import Table from '@/components/ui/Table';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import Input from '@/components/ui/Input';
+import Pagination from '@/components/ui/Pagination';
 import { StatusBadge } from '@/components/ui/Badge';
 import styles from './InventoryPage.module.css';
 
@@ -18,17 +19,21 @@ function stockStatus(s) {
 
 export default function InventoryPage() {
   const [search, setSearch]     = useState('');
+  const [page, setPage]         = useState(1);
   const [showAdd, setShowAdd]   = useState(false);
   const [restock, setRestock]   = useState(null);
   const [qty, setQty]           = useState('');
   const [form, setForm]         = useState({ name: '', sku: '', price: '', cost: '', stock: '', category: '' });
 
-  const { data, isLoading }  = useProducts({ search });
+  const { data, isLoading }  = useProducts({ search, page, limit: 20 });
   const createProduct        = useCreateProduct();
   const restockProduct       = useRestockProduct();
   const deleteProduct        = useDeleteProduct();
 
-  const products = data?.data ?? [];
+  const products   = data?.data ?? [];
+  const pagination = data?.pagination ?? {};
+
+  const handleSearch = (v) => { setSearch(v); setPage(1); };
 
   const cols = [
     { key: 'name',      label: 'Product' },
@@ -77,10 +82,11 @@ export default function InventoryPage() {
     <>
       <Topbar title="Inventory" actions={<Button onClick={() => setShowAdd(true)}>+ Add Product</Button>} />
       <div className={styles.content}>
-        <input className={styles.search} placeholder="Search products…" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input className={styles.search} placeholder="Search products…" value={search} onChange={(e) => handleSearch(e.target.value)} />
         <Card>
-          <CardHeader title={`Products (${products.length})`} />
+          <CardHeader title={`Products (${pagination.total ?? products.length})`} />
           <Table columns={cols} data={products} loading={isLoading} />
+          <Pagination page={pagination.page ?? page} pages={pagination.pages} total={pagination.total} onChange={setPage} />
         </Card>
       </div>
 

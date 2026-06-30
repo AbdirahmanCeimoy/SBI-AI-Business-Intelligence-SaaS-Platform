@@ -1,0 +1,18 @@
+.wrap {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 4px 4px;
+  flex-wrap: wrap; gap: 10px;
+}
+.total { font-size: 12px; color: var(--color-ink-4); }
+.controls { display: flex; align-items: center; gap: 4px; }
+.btn {
+  min-width: 30px; height: 30px; padding: 0 8px;
+  border: 1px solid var(--color-border); border-radius: 7px;
+  background: #fff; color: var(--color-ink-3);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  font-family: inherit; transition: background .15s, border-color .15s;
+}
+.btn:hover:not(:disabled) { background: var(--color-muted); border-color: #cbd5e1; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+.ellipsis { font-size: 12px; color: var(--color-ink-4); padding: 0 2px; }

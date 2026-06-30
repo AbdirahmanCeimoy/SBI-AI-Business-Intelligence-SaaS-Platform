@@ -76,7 +76,12 @@ export default function LoginPage() {
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label}>Password</label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <label className={styles.label}>Password</label>
+              <Link to="/forgot-password" style={{ fontSize: 12, fontWeight: 600, color: '#3b82f6', textDecoration: 'none' }}>
+                Forgot password?
+              </Link>
+            </div>
             <input
               className={[styles.input, errors.password ? styles.inputError : ''].join(' ')}
               type="password"

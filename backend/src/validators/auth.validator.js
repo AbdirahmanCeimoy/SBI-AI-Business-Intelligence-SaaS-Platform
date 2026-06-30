@@ -19,4 +19,16 @@ const changePasswordRules = [
     .matches(/\d/).withMessage('Must contain a number'),
 ];
 
-module.exports = { registerRules, loginRules, changePasswordRules };
+const forgotPasswordRules = [
+  body('email').isEmail().normalizeEmail().withMessage('Valid email required'),
+];
+
+const resetPasswordRules = [
+  body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters')
+    .matches(/\d/).withMessage('Password must contain a number'),
+];
+
+module.exports = {
+  registerRules, loginRules, changePasswordRules,
+  forgotPasswordRules, resetPasswordRules,
+};
